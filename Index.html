@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>FaridSTORE PRO</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#020617;
+color:white;
+}
+
+header{
+background:#020617;
+padding:15px;
+text-align:center;
+font-size:25px;
+color:#22c55e;
+box-shadow:0 0 10px black;
+}
+
+.page{
+display:none;
+padding:20px;
+text-align:center;
+}
+
+input,select,button{
+width:90%;
+padding:10px;
+margin:8px;
+border:none;
+border-radius:6px;
+}
+
+button{
+background:#22c55e;
+color:white;
+font-weight:bold;
+}
+
+.card{
+background:#0f172a;
+padding:15px;
+margin:10px;
+border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🎮 FARIDSTORE SUPER PRO</header>
+
+<!-- LOGIN -->
+<div id="login" class="page" style="display:block;">
+<h2>Login</h2>
+<input id="loginUser" placeholder="Username">
+<button onclick="login()">Login</button>
+<p>Belum punya akun?</p>
+<button onclick="show('register')">Register</button>
+</div>
+
+<!-- REGISTER -->
+<div id="register" class="page">
+<h2>Register</h2>
+<input id="regUser" placeholder="Username Baru">
+<button onclick="register()">Daftar</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="page">
+
+<h2>Dashboard</h2>
+<p id="welcome"></p>
+<p>Saldo: Rp <span id="saldo">0</span></p>
+
+<button onclick="show('topup')">Top Up Game</button>
+<button onclick="deposit()">Deposit Saldo</button>
+<button onclick="showHistory()">Riwayat</button>
+
+<div id="history"></div>
+
+</div>
+
+<!-- TOPUP -->
+<div id="topup" class="page">
+
+<h2>Top Up Game</h2>
+
+<select id="game">
+<option>Free Fire</option>
+<option>Mobile Legends</option>
+<option>PUBG Mobile</option>
+</select>
+
+<input id="playerid" placeholder="ID Player">
+
+<select id="paket">
+<option value="20000">86 Diamond - Rp20.000</option>
+<option value="40000">172 Diamond - Rp40.000</option>
+<option value="60000">257 Diamond - Rp60.000</option>
+</select>
+
+<button onclick="buy()">BELI</button>
+<button onclick="show('dashboard')">Kembali</button>
+
+</div>
+
+<script>
+
+let users={};
+let currentUser=null;
+
+function show(id){
+document.querySelectorAll(".page")
+.forEach(p=>p.style.display="none");
+document.getElementById(id).style.display="block";
+}
+
+function register(){
+let u=document.getElementById("regUser").value;
+if(!u) return alert("Isi username");
+
+users[u]={saldo:0,history:[]};
+alert("Akun dibuat!");
+show("login");
+}
+
+function login(){
+let u=document.getElementById("loginUser").value;
+
+if(!users[u]){
+alert("Akun tidak ada!");
+return;
+}
+
+currentUser=u;
+document.getElementById("welcome").innerText="Halo "+u;
+updateSaldo();
+show("dashboard");
+}
+
+function updateSaldo(){
+document.getElementById("saldo")
+.innerText=users[currentUser].saldo;
+}
+
+function deposit(){
+let jumlah=prompt("Masukkan jumlah deposit:");
+if(!jumlah) return;
+
+users[currentUser].saldo+=parseInt(jumlah);
+updateSaldo();
+alert("Deposit berhasil");
+}
+
+function buy(){
+
+let harga=parseInt(document.getElementById("paket").value);
+
+if(users[currentUser].saldo<harga){
+alert("Saldo kurang!");
+return;
+}
+
+users[currentUser].saldo-=harga;
+
+users[currentUser].history.push(
+"Topup berhasil Rp"+harga
+);
+
+updateSaldo();
+alert("Topup sukses!");
+show("dashboard");
+}
+
+function showHistory(){
+let html="<h3>Riwayat</h3>";
+
+users[currentUser].history.forEach(h=>{
+html+="<div class='card'>"+h+"</div>";
+});
+
+document.getElementById("history").innerHTML=html;
+}
+
+</script>
+
+</body>
+
+</html>
